@@ -1,22 +1,22 @@
-name: Dependabot auto-merge
+name: Dependabot Auto Merge
+
 on:
-  pull_request:
-    types:
-      - opened
-      - synchronize
-      - reopened
+  pull_request_target:
+    types: [opened, synchronize, reopened]
 
 permissions:
-  pull-requests: write
   contents: write
+  pull-requests: write
 
 jobs:
   dependabot:
     runs-on: ubuntu-latest
-    if: github.actor == 'dependabot[bot]'
+
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+
     steps:
-      - name: Auto-merge Dependabot PR
-        uses: fastify/github-action-merge-dependabot@v3
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          target: minor
+      - name: Enable auto-merge
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
