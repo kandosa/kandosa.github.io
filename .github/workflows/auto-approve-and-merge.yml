@@ -1,22 +1,19 @@
-# Auto-approve and auto-enable native auto-merge for dependency PRs (Dependabot / Renovate)
-# - Approves PRs opened by allowed bots
-# - Enables GitHub native auto-merge so the PR merges when checks and branch-protection requirements pass
+name: Dependency Auto-Approve and Merge
+
 on:
   pull_request_target:
-    types: [opened, reopened, synchronize, ready_for_review, labeled]
+    types: [opened, reopened, synchronize, ready_for_review]
 
 jobs:
   approve-and-enable-auto-merge:
-    if: >-
-      (github.actor == 'dependabot[bot]' || github.actor == 'renovate[bot]')
-      && !github.event.pull_request.draft
+    if: ${{ !github.event.pull_request.draft && (github.event.pull_request.user.login == 'dependabot[bot]' || github.event.pull_request.user.login == 'renovate[bot]') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
     steps:
       - name: Approve pull request and enable native auto-merge
-        uses: actions/github-script@v6
+        uses: actions/github-script@v7
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
